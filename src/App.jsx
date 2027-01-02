@@ -1,5 +1,16 @@
 import { useState } from 'react';
-import { TextField } from '@mui/material';
+import {
+  Alert,
+  Autocomplete,
+  FormControl,
+  FormControlLabel,
+  FormLabel,
+  MenuItem,
+  Radio,
+  RadioGroup,
+  TextField,
+  Snackbar,
+} from '@mui/material';
 import { DatePicker, LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import dayjs from 'dayjs';
@@ -60,6 +71,17 @@ function App() {
   const [selectedCustomer, setSelectedCustomer] = useState(customers[0]);
   const [lrForm, setLrForm] = useState(null);
   const [selectedLR, setSelectedLR] = useState(null);
+  const [optionAlert, setOptionAlert] = useState('');
+  const [freightOptions, setFreightOptions] = useState({
+    packageTypes: ['Carton', 'Bag', 'Drum', 'Bucket'],
+    weightRanges: ['1-10 kg', '11-20 kg', '21-30 kg', '31-40 kg', '40-50 kg'],
+    rates: ['50', '100', '150', '200', '250'],
+  });
+  const [freightOptionDraft, setFreightOptionDraft] = useState({
+    packageTypes: '',
+    weightRanges: '',
+    rates: '',
+  });
   const selectedCustomerLRs = lrRecordList.filter((lr) => lr.customerCode === selectedCustomer?.code);
 
   const navigateTo = (id, label) => {
@@ -123,6 +145,14 @@ function App() {
       consigneeGST: '',
       consigneeMobile: '',
       goods: [{ packages: '', description: '', weight: '', rate: '' }],
+      freightType: 'ToPay',
+      freightBilling: [{ packageType: '', weightRange: '', rate: '', quantity: '' }],
+      vehicleType: '',
+      vehicleNumber: '',
+      vehicleDetails: '',
+      driverName: '',
+      driverPhone: '',
+      remarks: '',
     });
     setSidebarOpen(false);
     setShowLRForm(true);
@@ -131,6 +161,16 @@ function App() {
 
   const handleLRField = (event) => {
     const { name, value } = event.target;
+    if (name === 'freightType') {
+      setLrForm((current) => ({
+        ...current,
+        freightType: value,
+        freightBilling: value === 'TBB'
+          ? current.freightBilling.map((row) => ({ ...row, rate: '', quantity: row.quantity }))
+          : current.freightBilling,
+      }));
+      return;
+    }
     setLrForm((current) => ({ ...current, [name]: value }));
   };
 
@@ -157,6 +197,66 @@ function App() {
       goods: current.goods.length === 1
         ? current.goods
         : current.goods.filter((_, itemIndex) => itemIndex !== index),
+    }));
+  };
+
+  const handleFreightBillingField = (index, event) => {
+    const { name, value } = event.target;
+    setLrForm((current) => ({
+      ...current,
+      freightBilling: current.freightBilling.map((item, itemIndex) => (
+        itemIndex === index ? { ...item, [name]: value } : item
+      )),
+    }));
+  };
+
+  const addFreightBillingRow = () => {
+    setLrForm((current) => ({
+      ...current,
+      freightBilling: [
+        ...current.freightBilling,
+        { packageType: '', weightRange: '', rate: '', quantity: '' },
+      ],
+    }));
+  };
+
+  const removeFreightBillingRow = (index) => {
+    setLrForm((current) => ({
+      ...current,
+      freightBilling: current.freightBilling.length === 1
+        ? current.freightBilling
+        : current.freightBilling.filter((_, itemIndex) => itemIndex !== index),
+    }));
+  };
+
+  const addFreightOption = (optionKey) => {
+    const value = freightOptionDraft[optionKey].trim();
+    if (!value) return;
+    setFreightOptions((current) => ({
+      ...current,
+      [optionKey]: current[optionKey].includes(value)
+        ? current[optionKey]
+        : [...current[optionKey], value],
+    }));
+    setFreightOptionDraft((current) => ({ ...current, [optionKey]: '' }));
+  };
+
+  const removeFreightOption = (optionKey, value) => {
+    const fieldName = {
+      packageTypes: 'packageType',
+      weightRanges: 'weightRange',
+      rates: 'rate',
+    }[optionKey];
+
+    const isInUse = lrForm?.freightBilling?.some((row) => String(row[fieldName]) === String(value));
+    if (isInUse) {
+      setOptionAlert(`Option "${value}" is in use and cannot be deleted.`);
+      return;
+    }
+
+    setFreightOptions((current) => ({
+      ...current,
+      [optionKey]: current[optionKey].filter((option) => option !== value),
     }));
   };
 
@@ -194,6 +294,21 @@ function App() {
 
   return (
     <div className="app-shell">
+      <Snackbar
+        open={Boolean(optionAlert)}
+        autoHideDuration={4000}
+        onClose={() => setOptionAlert('')}
+        anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
+      >
+        <Alert
+          onClose={() => setOptionAlert('')}
+          severity="warning"
+          variant="filled"
+          sx={{ width: '100%' }}
+        >
+          {optionAlert}
+        </Alert>
+      </Snackbar>
       <Sidebar
         activeId={activeId}
         onNavigate={navigateTo}
@@ -292,19 +407,6 @@ function App() {
                     </div>
                   </div>
                   <div className="lr-section">
-                    <h3>Invoice Details</h3>
-                    <div className="lr-form-grid lr-form-primary">
-                      <TextField label="Invoice Number" name="invoiceNumber" value={lrForm.invoiceNumber} onChange={handleLRField} size="small" required />
-                      <DatePicker
-                        label="Invoice Date"
-                        value={lrForm.invoiceDate}
-                        onChange={(value) => setLrForm((current) => ({ ...current, invoiceDate: value || dayjs() }))}
-                        slotProps={{ textField: { size: 'small', fullWidth: true } }}
-                      />
-                      <TextField label="E-way Bill" name="ewayBill" value={lrForm.ewayBill} onChange={handleLRField} size="small" />
-                    </div>
-                  </div>
-                  <div className="lr-section">
                     <h3>Consignor Details</h3>
                     <div className="lr-form-grid">
                       <TextField label="Consignor's Name" name="consignorName" value={lrForm.consignorName} onChange={handleLRField} size="small" required />
@@ -323,30 +425,214 @@ function App() {
                     </div>
                   </div>
                   <div className="lr-section">
-                    <div className="goods-section-heading">
-                      <h3>Goods Details</h3>
-                      <button type="button" className="add-goods-button" onClick={addGoodsRow}>+ Add Goods</button>
+                    <h3>Invoice Details</h3>
+                    <div className="lr-form-grid lr-form-primary">
+                      <TextField label="Invoice Number" name="invoiceNumber" value={lrForm.invoiceNumber} onChange={handleLRField} size="small" required />
+                      <DatePicker
+                        label="Invoice Date"
+                        value={lrForm.invoiceDate}
+                        onChange={(value) => setLrForm((current) => ({ ...current, invoiceDate: value || dayjs() }))}
+                        slotProps={{ textField: { size: 'small', fullWidth: true } }}
+                      />
+                      <TextField label="E-way Bill" name="ewayBill" value={lrForm.ewayBill} onChange={handleLRField} size="small" />
                     </div>
-                    <div className="goods-form-list">
-                      {lrForm.goods.map((goods, index) => (
-                        <div className="goods-form-row" key={index}>
-                          <span className="goods-row-number">{index + 1}</span>
-                          <TextField label="Packages" name="packages" type="number" value={goods.packages} onChange={(event) => handleGoodsField(index, event)} size="small" required />
-                          <TextField label="Description" name="description" value={goods.description} onChange={(event) => handleGoodsField(index, event)} size="small" required />
-                          <TextField label="Weight" name="weight" type="number" value={goods.weight} onChange={(event) => handleGoodsField(index, event)} size="small" required />
-                          <TextField label="Rate" name="rate" type="number" value={goods.rate} onChange={(event) => handleGoodsField(index, event)} size="small" required />
-                          <button
-                            type="button"
-                            className="remove-goods-button"
-                            aria-label={`Remove goods row ${index + 1}`}
-                            onClick={() => removeGoodsRow(index)}
-                            disabled={lrForm.goods.length === 1}
-                          >
-                            ×
-                          </button>
+                  </div>
+                  <div className="lr-section">
+                    <FormControl>
+                      <FormLabel sx={{ mb: 1, fontSize: 13, fontWeight: 700, color: '#39465a' }}>Freight Type</FormLabel>
+                      <RadioGroup
+                        row
+                        name="freightType"
+                        value={lrForm.freightType}
+                        onChange={handleLRField}
+                      >
+                        <FormControlLabel value="ToPay" control={<Radio size="small" />} label="ToPay" />
+                        <FormControlLabel value="TBB" control={<Radio size="small" />} label="TBB" />
+                        <FormControlLabel value="Paid" control={<Radio size="small" />} label="Paid" />
+                      </RadioGroup>
+                    </FormControl>
+
+                    {(lrForm.freightType === 'ToPay' || lrForm.freightType === 'TBB' || lrForm.freightType === 'Paid') && (
+                      <div className="freight-billing">
+                        <div className="freight-billing-heading">
+                          <h3>{lrForm.freightType} Billing Details</h3>
                         </div>
-                      ))}
+                        <div className="freight-option-editor">
+                          {[
+                            ['packageTypes', 'Package Types', 'Add package type'],
+                            ['weightRanges', 'Weight Ranges', 'Add weight range'],
+                            ['rates', 'Rate Options', 'Add rate option'],
+                          ].filter(([optionKey]) => lrForm.freightType !== 'TBB' || optionKey !== 'rates').map(([optionKey, title, placeholder]) => (
+                            <div className="freight-option-group" key={optionKey}>
+                              <span className="freight-option-title">{title}</span>
+                              <div className="freight-option-add">
+                                <TextField
+                                  value={freightOptionDraft[optionKey]}
+                                  onChange={(event) => setFreightOptionDraft((current) => ({
+                                    ...current,
+                                    [optionKey]: event.target.value,
+                                  }))}
+                                  placeholder={placeholder}
+                                  size="small"
+                                />
+                                <button type="button" className="option-add-button" onClick={() => addFreightOption(optionKey)}>+</button>
+                              </div>
+                              <div className="freight-option-chips">
+                                {freightOptions[optionKey].map((option) => (
+                                  <span className="freight-option-chip" key={option}>
+                                    {option}
+                                    <button
+                                      type="button"
+                                      aria-label={`Remove ${option}`}
+                                      onClick={() => removeFreightOption(optionKey, option)}
+                                    >
+                                      ×
+                                    </button>
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                        <div className="freight-billing-list">
+                          {lrForm.freightBilling.map((billing, index) => {
+                            const amount = (Number(billing.rate) || 0) * (Number(billing.quantity) || 0);
+                            return (
+                              <div className={`freight-billing-row ${lrForm.freightType === 'TBB' ? 'freight-billing-row-tbb' : ''}`} key={index}>
+                                <TextField
+                                  select
+                                  label="Package Type"
+                                  name="packageType"
+                                  value={billing.packageType}
+                                  onChange={(event) => handleFreightBillingField(index, event)}
+                                  size="small"
+                                  required
+                                >
+                                  {freightOptions.packageTypes.map((packageType) => (
+                                    <MenuItem value={packageType} key={packageType}>{packageType}</MenuItem>
+                                  ))}
+                                </TextField>
+                                <TextField
+                                  select
+                                  label="Weight Range"
+                                  name="weightRange"
+                                  value={billing.weightRange}
+                                  onChange={(event) => handleFreightBillingField(index, event)}
+                                  size="small"
+                                  required
+                                >
+                                  {freightOptions.weightRanges.map((weightRange) => (
+                                    <MenuItem value={weightRange} key={weightRange}>{weightRange}</MenuItem>
+                                  ))}
+                                </TextField>
+                                {(lrForm.freightType === 'ToPay' || lrForm.freightType === 'Paid') && (
+                                  <Autocomplete
+                                    freeSolo
+                                    options={freightOptions.rates}
+                                    value={billing.rate}
+                                    onChange={(_, value) => {
+                                      setLrForm((current) => ({
+                                        ...current,
+                                        freightBilling: current.freightBilling.map((row, rowIndex) => (
+                                          rowIndex === index ? { ...row, rate: value ?? '' } : row
+                                        )),
+                                      }));
+                                    }}
+                                    onInputChange={(_, value) => {
+                                      setLrForm((current) => ({
+                                        ...current,
+                                        freightBilling: current.freightBilling.map((row, rowIndex) => (
+                                          rowIndex === index ? { ...row, rate: value } : row
+                                        )),
+                                      }));
+                                    }}
+                                    renderInput={(params) => (
+                                      <TextField {...params} label="Rate" name="rate" size="small" required />
+                                    )}
+                                  />
+                                )}
+                                <TextField
+                                  label="Quantity"
+                                  name="quantity"
+                                  type="text"
+                                  value={billing.quantity}
+                                  onChange={(event) => {
+                                    const value = event.target.value.replace(/\D/g, '');
+                                    handleFreightBillingField(index, {
+                                      target: { name: 'quantity', value },
+                                    });
+                                  }}
+                                  size="small"
+                                  required
+                                  inputProps={{ inputMode: 'numeric', pattern: '[0-9]*' }}
+                                />
+                                {(lrForm.freightType === 'ToPay' || lrForm.freightType === 'Paid') && (
+                                  <TextField
+                                    label="Amount"
+                                    value={amount.toLocaleString('en-IN')}
+                                    size="small"
+                                    InputProps={{ readOnly: true }}
+                                  />
+                                )}
+                                <button
+                                  type="button"
+                                  className="remove-goods-button"
+                                  aria-label={`Remove freight billing row ${index + 1}`}
+                                  onClick={() => removeFreightBillingRow(index)}
+                                  disabled={lrForm.freightBilling.length === 1}
+                                >
+                                  ×
+                                </button>
+                              </div>
+                            );
+                          })}
+                        </div>
+                        <div className="freight-billing-actions">
+                          <button type="button" className="add-goods-button" onClick={addFreightBillingRow}>+ Add Row</button>
+                        </div>
+                        {(lrForm.freightType === 'ToPay' || lrForm.freightType === 'Paid') && (
+                          <div className="freight-billing-total">
+                            <span>Total Amount</span>
+                            <strong>
+                              ₹{lrForm.freightBilling.reduce((total, billing) => (
+                                total + ((Number(billing.rate) || 0) * (Number(billing.quantity) || 0))
+                              ), 0).toLocaleString('en-IN')}
+                            </strong>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                    <div className="freight-billing-total freight-billing-quantity-total">
+                      <span>Total Quantity</span>
+                      <strong>
+                        {lrForm.freightBilling.reduce((total, billing) => (
+                          total + (Number(billing.quantity) || 0)
+                        ), 0).toLocaleString('en-IN')}
+                      </strong>
                     </div>
+                  </div>
+                  <div className="lr-section">
+                    <h3>Vehicle Type</h3>
+                    <div className="lr-form-grid lr-form-primary">
+                      <TextField label="Vehicle Type" name="vehicleType" value={lrForm.vehicleType} onChange={handleLRField} size="small" required />
+                      <TextField label="Vehicle Number" name="vehicleNumber" value={lrForm.vehicleNumber} onChange={handleLRField} size="small" required />
+                      <TextField label="Vehicle Details" name="vehicleDetails" value={lrForm.vehicleDetails} onChange={handleLRField} size="small" />
+                      <TextField label="Driver Name" name="driverName" value={lrForm.driverName} onChange={handleLRField} size="small" required />
+                      <TextField label="Driver Phone Number" name="driverPhone" value={lrForm.driverPhone} onChange={handleLRField} size="small" required />
+                    </div>
+                  </div>
+                  <div className="lr-section">
+                    <h3>Remarks</h3>
+                    <TextField
+                      label="Description"
+                      name="remarks"
+                      value={lrForm.remarks}
+                      onChange={handleLRField}
+                      size="small"
+                      fullWidth
+                      multiline
+                      minRows={3}
+                    />
                   </div>
                   <div className="lr-form-actions">
                     <button type="button" className="cancel-button" onClick={() => setShowLRForm(false)}>Cancel</button>

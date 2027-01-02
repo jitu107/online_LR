@@ -22,6 +22,13 @@ The LR details view is split into reusable React components so each information 
   - Supports multiple goods rows.
   - Displays packages, description, weight, and rate for each row.
   - Displays the combined freight amount.
+- `src/components/lr/FreightDetails.jsx`
+  - Displays the selected freight type.
+  - Displays ToPay billing rows and total billing amount.
+- `src/components/lr/VehicleDetails.jsx`
+  - Displays vehicle type, number, details, and driver information.
+- `src/components/lr/RemarksDetails.jsx`
+  - Displays the LR description remarks.
 
 ## Usage
 

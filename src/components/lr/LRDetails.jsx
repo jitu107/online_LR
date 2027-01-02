@@ -2,7 +2,9 @@ import LRInformationDetails from './LRInformationDetails';
 import InvoiceDetails from './InvoiceDetails';
 import ConsignorDetails from './ConsignorDetails';
 import ConsigneeDetails from './ConsigneeDetails';
-import GoodsDetails from './GoodsDetails';
+import FreightDetails from './FreightDetails';
+import VehicleDetails from './VehicleDetails';
+import RemarksDetails from './RemarksDetails';
 
 function LRDetails({ lr }) {
   if (!lr) return null;
@@ -13,7 +15,9 @@ function LRDetails({ lr }) {
       <InvoiceDetails lr={lr} />
       <ConsignorDetails lr={lr} />
       <ConsigneeDetails lr={lr} />
-      <GoodsDetails lr={lr} />
+      <FreightDetails lr={lr} />
+      <VehicleDetails lr={lr} />
+      <RemarksDetails lr={lr} />
     </div>
   );
 }
