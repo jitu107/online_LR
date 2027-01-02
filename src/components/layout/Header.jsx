@@ -11,7 +11,7 @@ function Header({ onMenu }) {
         <button className="menu-button" type="button" aria-label="Open menu" onClick={onMenu}><Menu size={21} /></button>
         <div>
           <h1>Dashboard</h1>
-          <p>Welcome back, Arjun! Here's your transport overview.</p>
+          <p>Welcome back, Kaushik! Here's your transport overview.</p>
         </div>
       </div>
       <div className="header-actions">
@@ -24,7 +24,7 @@ function Header({ onMenu }) {
           <span />
         </button>
         <button className="profile-button" type="button" aria-label="Profile menu">
-          <span className="header-avatar">AK</span>
+          <span className="header-avatar">KG</span>
           <ChevronDown size={15} />
         </button>
       </div>

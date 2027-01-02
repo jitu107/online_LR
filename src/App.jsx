@@ -122,10 +122,7 @@ function App() {
       consigneeAddress: '',
       consigneeGST: '',
       consigneeMobile: '',
-      packages: '',
-      description: '',
-      weight: '',
-      rate: '',
+      goods: [{ packages: '', description: '', weight: '', rate: '' }],
     });
     setSidebarOpen(false);
     setShowLRForm(true);
@@ -137,13 +134,39 @@ function App() {
     setLrForm((current) => ({ ...current, [name]: value }));
   };
 
+  const handleGoodsField = (index, event) => {
+    const { name, value } = event.target;
+    setLrForm((current) => ({
+      ...current,
+      goods: current.goods.map((item, itemIndex) => (
+        itemIndex === index ? { ...item, [name]: value } : item
+      )),
+    }));
+  };
+
+  const addGoodsRow = () => {
+    setLrForm((current) => ({
+      ...current,
+      goods: [...current.goods, { packages: '', description: '', weight: '', rate: '' }],
+    }));
+  };
+
+  const removeGoodsRow = (index) => {
+    setLrForm((current) => ({
+      ...current,
+      goods: current.goods.length === 1
+        ? current.goods
+        : current.goods.filter((_, itemIndex) => itemIndex !== index),
+    }));
+  };
+
   const createLR = (event) => {
     event.preventDefault();
     if (!lrForm) return;
 
-    const freightAmount = lrForm.weight && lrForm.rate
-      ? `${Math.round(Number(lrForm.weight) * Number(lrForm.rate)).toLocaleString('en-IN')}`
-      : '0';
+    const freightAmount = lrForm.goods.reduce((total, goods) => (
+      total + (Number(goods.weight) || 0) * (Number(goods.rate) || 0)
+    ), 0);
 
     const newLR = {
       lr: lrForm.lrNumber,
@@ -153,7 +176,7 @@ function App() {
       origin: lrForm.from,
       destination: lrForm.to,
       vehicle: lrForm.truckNumber,
-      freight: freightAmount,
+      freight: Math.round(freightAmount).toLocaleString('en-IN'),
       status: 'Pending',
       details: lrForm,
       customerCode: selectedCustomer.code,
@@ -300,12 +323,29 @@ function App() {
                     </div>
                   </div>
                   <div className="lr-section">
-                    <h3>Goods Details</h3>
-                    <div className="lr-form-grid lr-form-primary">
-                      <TextField label="Packages" name="packages" type="number" value={lrForm.packages} onChange={handleLRField} size="small" required />
-                      <TextField label="Description" name="description" value={lrForm.description} onChange={handleLRField} size="small" required />
-                      <TextField label="Weight" name="weight" type="number" value={lrForm.weight} onChange={handleLRField} size="small" required />
-                      <TextField label="Rate" name="rate" type="number" value={lrForm.rate} onChange={handleLRField} size="small" required />
+                    <div className="goods-section-heading">
+                      <h3>Goods Details</h3>
+                      <button type="button" className="add-goods-button" onClick={addGoodsRow}>+ Add Goods</button>
+                    </div>
+                    <div className="goods-form-list">
+                      {lrForm.goods.map((goods, index) => (
+                        <div className="goods-form-row" key={index}>
+                          <span className="goods-row-number">{index + 1}</span>
+                          <TextField label="Packages" name="packages" type="number" value={goods.packages} onChange={(event) => handleGoodsField(index, event)} size="small" required />
+                          <TextField label="Description" name="description" value={goods.description} onChange={(event) => handleGoodsField(index, event)} size="small" required />
+                          <TextField label="Weight" name="weight" type="number" value={goods.weight} onChange={(event) => handleGoodsField(index, event)} size="small" required />
+                          <TextField label="Rate" name="rate" type="number" value={goods.rate} onChange={(event) => handleGoodsField(index, event)} size="small" required />
+                          <button
+                            type="button"
+                            className="remove-goods-button"
+                            aria-label={`Remove goods row ${index + 1}`}
+                            onClick={() => removeGoodsRow(index)}
+                            disabled={lrForm.goods.length === 1}
+                          >
+                            ×
+                          </button>
+                        </div>
+                      ))}
                     </div>
                   </div>
                   <div className="lr-form-actions">

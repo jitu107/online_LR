@@ -19,7 +19,9 @@ The LR details view is split into reusable React components so each information 
 - `src/components/lr/ConsigneeDetails.jsx`
   - Consignee name, address, GSTIN, and mobile number.
 - `src/components/lr/GoodsDetails.jsx`
-  - Packages, description, weight, rate, and freight amount.
+  - Supports multiple goods rows.
+  - Displays packages, description, weight, and rate for each row.
+  - Displays the combined freight amount.
 
 ## Usage
 

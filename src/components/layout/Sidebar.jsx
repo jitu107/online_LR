@@ -26,8 +26,8 @@ function Sidebar({
         <div className="brand">
           <div className="brand-icon"><Truck size={22} strokeWidth={2.2} /></div>
           <div>
-            <strong>Online LR</strong>
-            <span>Management</span>
+            <strong>KPG Logistic</strong>
+            <span>Online LR Management</span>
           </div>
         </div>
         <nav className="sidebar-nav" aria-label="Main navigation">
@@ -84,8 +84,8 @@ function Sidebar({
           })}
         </nav>
         <div className="sidebar-user">
-          <div className="avatar">AK</div>
-          <div><strong>Arjun Kapoor</strong><span>Administrator</span></div>
+          <div className="avatar">KG</div>
+          <div><strong>Kaushik Gupta</strong><span>Administrator</span></div>
         </div>
       </aside>
     </>

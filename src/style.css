@@ -422,6 +422,97 @@ tbody tr:hover td { background: #fbfcfe; }
   padding-top: 14px;
   border-top: 1px solid #edf0f5;
 }
+.goods-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.goods-section-heading h3 {
+  margin: 0;
+}
+.add-goods-button {
+  height: 34px;
+  border: 1px solid #2563eb;
+  border-radius: 8px;
+  background: #fff;
+  padding: 0 11px;
+  color: #2563eb;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.goods-form-list {
+  display: grid;
+  gap: 8px;
+}
+.goods-form-row {
+  display: grid;
+  grid-template-columns: 28px repeat(4, minmax(0, 1fr)) 32px;
+  align-items: center;
+  gap: 8px;
+}
+.goods-row-number {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 50%;
+  background: #edf4ff;
+  color: #2563eb;
+  font-size: 10px;
+  font-weight: 800;
+}
+.remove-goods-button {
+  width: 32px;
+  height: 32px;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fff;
+  color: #dc2626;
+  font-size: 18px;
+}
+.remove-goods-button:disabled {
+  border-color: #edf0f5;
+  color: #b8c0cc;
+  cursor: not-allowed;
+}
+.goods-detail-list {
+  display: grid;
+  gap: 8px;
+}
+.goods-detail-row {
+  border: 1px solid #edf0f5;
+  border-radius: 8px;
+  padding: 8px;
+  background: #fff;
+}
+.goods-detail-row > strong {
+  display: block;
+  margin-bottom: 7px;
+  color: #2563eb;
+  font-size: 10px;
+}
+.goods-detail-row dl {
+  margin: 0;
+}
+.goods-freight-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #edf0f5;
+  color: #8994a6;
+  font-size: 10.5px;
+}
+.goods-freight-total strong {
+  color: #047857;
+  font-size: 13px;
+}
+.goods-empty {
+  color: #8994a6;
+  font-size: 10.5px;
+}
 .lr-details-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -592,4 +683,16 @@ tbody tr:hover td { background: #fbfcfe; }
   .lr-form-primary { grid-template-columns: 1fr; }
   .lr-details-grid { grid-template-columns: 1fr; }
   .customer-lr-list { grid-template-columns: 1fr; }
+  .goods-form-row {
+    grid-template-columns: 28px minmax(0, 1fr) 32px;
+  }
+  .goods-form-row .MuiTextField-root {
+    grid-column: 2;
+  }
+  .goods-row-number {
+    grid-row: 1;
+  }
+  .remove-goods-button {
+    grid-column: 3;
+  }
 }
